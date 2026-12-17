@@ -198,6 +198,7 @@
     "brace-expansion": ">=1.1.21 <2.0.0",
     "form-data": ">=4.0.6",
     "websocket-driver": "0.8.3",
+    "domutils": ">=4.1.0",
     "http-proxy-middleware": ">=2.0.12 <3",
     "body-parser": ">=1.20.9 <2.0.0",
     "js-yaml": "4.3.2",
