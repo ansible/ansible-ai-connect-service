@@ -20,6 +20,7 @@ This is a view mixin rather than a permission class on purpose: it leaves every 
 """
 
 from django.apps import apps
+from rest_framework.views import APIView
 
 from ansible_ai_connect.ai.api.exceptions import WcaPipelineDisabledException
 from ansible_ai_connect.ai.api.model_pipelines.wca.pipeline_switch import (
@@ -28,7 +29,7 @@ from ansible_ai_connect.ai.api.model_pipelines.wca.pipeline_switch import (
 )
 
 
-class WcaPipelineDisabledMixin:
+class WcaPipelineDisabledMixin(APIView):
     """Answer ``410 Gone`` to authenticated callers while the WCA pipeline is disabled.
 
     ``wca_pipeline_type`` names the model pipeline the view relies on. When it is ``None`` (the
