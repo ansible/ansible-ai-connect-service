@@ -15,6 +15,7 @@
 from .base import *  # NOQA
 from .base import API_VERSION, MIDDLEWARE, cast, os
 from .types import t_wca_secret_backend_type
+from .wca_pipeline import parse_wca_pipeline_enabled
 
 DEBUG = True
 
@@ -108,6 +109,10 @@ WCA_SECRET_BACKEND_TYPE: t_wca_secret_backend_type = os.getenv("WCA_SECRET_BACKE
 # a valid string. e.g:
 # WCA_SECRET_DUMMY_SECRETS=1009103:valid,11009104:not-valid
 WCA_SECRET_DUMMY_SECRETS = os.getenv("WCA_SECRET_DUMMY_SECRETS", "")
+
+# Local development and the test suite keep the WCA pipeline enabled unless WCA_PIPELINE_ENABLED is
+# set explicitly, whatever the default in base.py is, so the existing WCA tests keep exercising it.
+WCA_PIPELINE_ENABLED = parse_wca_pipeline_enabled(os.getenv("WCA_PIPELINE_ENABLED") or "true")
 
 # "Schema 2" Telemetry Admin Dashboard URL
 TELEMETRY_ADMIN_DASHBOARD_URL = (

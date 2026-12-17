@@ -55,6 +55,7 @@ from ansible_ai_connect.ai.api.permissions import (
 )
 from ansible_ai_connect.ai.api.serializers import WcaModelIdRequestSerializer
 from ansible_ai_connect.ai.api.utils.segment import send_segment_event
+from ansible_ai_connect.ai.api.wca.pipeline_disabled import WcaPipelineDisabledMixin
 from ansible_ai_connect.organizations.models import Organization
 from ansible_ai_connect.users.signals import user_set_wca_model_id
 
@@ -71,7 +72,7 @@ PERMISSION_CLASSES = [
 ]
 
 
-class WCAModelIdView(RetrieveAPIView, CreateAPIView):
+class WCAModelIdView(WcaPipelineDisabledMixin, RetrieveAPIView, CreateAPIView):
     required_scopes = ["read", "write"]
     throttle_cache_key_suffix = "_wca_model_id"
     throttle_cache_multiplier = 2.0
@@ -175,7 +176,7 @@ class WCAModelIdView(RetrieveAPIView, CreateAPIView):
         return do_validated_operation(request, get_api_key, get_model_id, on_success, "modelIdSet")
 
 
-class WCAModelIdValidatorView(RetrieveAPIView):
+class WCAModelIdValidatorView(WcaPipelineDisabledMixin, RetrieveAPIView):
     required_scopes = ["read"]
     throttle_cache_key_suffix = "_wca_model_id_validator"
     permission_classes = PERMISSION_CLASSES

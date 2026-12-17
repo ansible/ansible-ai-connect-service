@@ -20,6 +20,7 @@ from health_check.exceptions import HealthCheckException, ServiceUnavailable
 
 from ansible_ai_connect.ai.api.aws.wca_secret_manager import Suffixes
 from ansible_ai_connect.ai.api.model_pipelines.types import PIPELINE_TYPE
+from ansible_ai_connect.ai.api.model_pipelines.wca.pipeline_switch import wca_disabled
 
 ERROR_MESSAGE = "An error occurred"
 MODEL_MESH_HEALTH_CHECK_MODELS = "models"
@@ -79,7 +80,8 @@ class AWSSecretManagerHealthCheck(BaseLightspeedHealthCheck):
     critical_service = True
 
     def check_status(self):
-        self.enabled = settings.ENABLE_HEALTHCHECK_SECRET_MANAGER
+        # The secret manager only stores WCA secrets: not checked while WCA is disabled.
+        self.enabled = settings.ENABLE_HEALTHCHECK_SECRET_MANAGER and not wca_disabled()
         if not self.enabled:
             return
 

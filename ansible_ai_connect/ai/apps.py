@@ -77,6 +77,9 @@ class AiConfig(AppConfig):
     def get_model_pipeline(self, feature: Type[PIPELINE_TYPE]) -> PIPELINE_TYPE:
         return self._pipeline_factory.get_pipeline(feature)
 
+    def get_configured_provider(self, feature: Type[PIPELINE_TYPE]) -> str | None:
+        return self._pipeline_factory.get_configured_provider(feature)
+
     def get_seat_checker(self):
         backends = {
             "ams": AMSCheck,

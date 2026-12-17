@@ -18,6 +18,10 @@ from rest_framework.serializers import Serializer
 
 from ansible_ai_connect.ai.api.model_pipelines.config_providers import Configuration
 from ansible_ai_connect.ai.api.model_pipelines.registry import REGISTRY
+from ansible_ai_connect.ai.api.model_pipelines.wca.pipeline_switch import (
+    is_wca_provider,
+    wca_disabled,
+)
 from ansible_ai_connect.main.settings.types import t_model_mesh_api_type
 
 PIPELINE_CONFIG_TYPE = TypeVar("PIPELINE_CONFIG_TYPE")
@@ -36,6 +40,10 @@ class PipelineConfigurationSerializer(serializers.Serializer):
     def to_internal_value(self, data):
         provider_part = super().to_internal_value(data)
         config_part = data["config"] if "config" in data else {}
+        if wca_disabled() and is_wca_provider(provider_part["provider"]):
+            # The WCA pipeline is switched off: the configuration is accepted as it is, because
+            # it is never used and no WCA setting may be required.
+            return {**provider_part, "config": config_part}
         serializer = REGISTRY[provider_part["provider"]][Serializer](data=config_part)
         serializer.is_valid(raise_exception=True)
 

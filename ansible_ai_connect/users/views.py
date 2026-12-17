@@ -35,6 +35,7 @@ from ansible_ai_connect.ai.api.aws.exceptions import (
 from ansible_ai_connect.ai.api.model_pipelines.pipelines import (
     ModelPipelineStreamingChatBot,
 )
+from ansible_ai_connect.ai.api.model_pipelines.wca.pipeline_switch import wca_disabled
 from ansible_ai_connect.ai.api.telemetry import schema1
 from ansible_ai_connect.ai.api.telemetry import schema2_utils as schema2
 from ansible_ai_connect.ai.api.utils.segment import send_schema1_event
@@ -55,10 +56,11 @@ class HomeView(TemplateView):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.secret_manager = None
-        try:
-            self.secret_manager = apps.get_app_config("ai").get_wca_secret_manager()
-        except WcaSecretManagerMissingCredentialsError:
-            pass
+        if not wca_disabled():
+            try:
+                self.secret_manager = apps.get_app_config("ai").get_wca_secret_manager()
+            except WcaSecretManagerMissingCredentialsError:
+                pass
 
         # Check authentication has been configured
         match settings.DEPLOYMENT_MODE:
