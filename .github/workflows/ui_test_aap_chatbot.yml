@@ -10,17 +10,19 @@ on:
       - 'stable-*'
     paths:
       - aap_chatbot/**
+      - .github/workflows/ui_test_aap_chatbot.yml
   pull_request:
     branches:
       - main
       - 'stable-*'
     paths:
       - aap_chatbot/**
+      - .github/workflows/ui_test_aap_chatbot.yml
 
 jobs:
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env:
       WORKING_DIRECTORY: ./aap_chatbot
@@ -32,7 +34,7 @@ jobs:
       - name: Use Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '21.x'
+          node-version: '22.x'
           cache: 'npm'
           cache-dependency-path: ${{env.WORKING_DIRECTORY}}/package-lock.json
 
