@@ -15,6 +15,8 @@
 from django.conf import settings
 from rest_framework import permissions
 
+from ansible_ai_connect.ai.api.model_pipelines.wca.pipeline_switch import wca_disabled
+
 CONTINUE = True
 BLOCK = False
 
@@ -55,6 +57,8 @@ class BlockWCANotReadyButTrialAvailable(permissions.BasePermission):
 
     def has_permission(self, request, view):
         user = request.user
+        if wca_disabled():
+            return CONTINUE
         if not settings.ANSIBLE_AI_ENABLE_ONE_CLICK_TRIAL:
             return CONTINUE
 
@@ -82,6 +86,9 @@ class BlockUserWithoutSeatAndWCAReadyOrg(permissions.BasePermission):
 
     def has_permission(self, request, view):
         user = request.user
+        if wca_disabled():
+            # WCA readiness is irrelevant: the views answer 410 for WCA-backed requests
+            return CONTINUE
         if user.organization is None:
             # We accept the Community users, the won't have access to WCA
             return CONTINUE
@@ -108,6 +115,9 @@ class BlockUserWithSeatButWCANotReady(permissions.BasePermission):
 
     def has_permission(self, request, view):
         user = request.user
+        if wca_disabled():
+            # WCA readiness is irrelevant: the views answer 410 for WCA-backed requests
+            return CONTINUE
         if user.organization is None:
             # We accept the Community users, the won't have access to WCA
             return CONTINUE

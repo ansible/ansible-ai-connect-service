@@ -77,6 +77,7 @@ from ansible_ai_connect.ai.api.model_pipelines.pipelines import (
     ContentMatchParameters,
     MetaData,
     ModelPipelineChatBot,
+    ModelPipelineCompletions,
     ModelPipelineContentMatch,
     ModelPipelinePlaybookExplanation,
     ModelPipelinePlaybookGeneration,
@@ -144,6 +145,7 @@ from .serializers import (
 )
 from .telemetry.schema1 import ChatBotFeedbackEvent, ChatBotResponseDocsReferences
 from .utils.segment import send_segment_event
+from .wca.pipeline_disabled import WcaPipelineDisabledMixin
 
 logger = logging.getLogger(__name__)
 
@@ -314,11 +316,12 @@ class AACSAPIView(APIView):
         return mcp_headers
 
 
-class Completions(APIView):
+class Completions(WcaPipelineDisabledMixin, APIView):
     """
     Returns inline code suggestions based on a given Ansible editor context.
     """
 
+    wca_pipeline_type = ModelPipelineCompletions
     permission_classes = PERMISSIONS_MAP.get(settings.DEPLOYMENT_MODE)
 
     required_scopes = ["read", "write"]
@@ -586,11 +589,12 @@ class Feedback(APIView):
             send_segment_event(event, event_type, user)
 
 
-class ContentMatches(GenericAPIView):
+class ContentMatches(WcaPipelineDisabledMixin, GenericAPIView):
     """
     Returns content matches that were the highest likelihood sources for a given code suggestion.
     """
 
+    wca_pipeline_type = ModelPipelineContentMatch
     serializer_class = ContentMatchRequestSerializer
 
     permission_classes = (
@@ -834,11 +838,12 @@ class ContentMatches(GenericAPIView):
         send_segment_event(event, "contentmatch", user)
 
 
-class Explanation(AACSAPIView):
+class Explanation(WcaPipelineDisabledMixin, AACSAPIView):
     """
     Returns a text that explains a playbook.
     """
 
+    wca_pipeline_type = ModelPipelinePlaybookExplanation
     permission_classes = PERMISSIONS_MAP.get(settings.DEPLOYMENT_MODE)
     required_scopes = ["read", "write"]
     schema1_event = schema1.ExplainPlaybookEvent
@@ -894,11 +899,12 @@ class Explanation(AACSAPIView):
         )
 
 
-class ExplanationRole(AACSAPIView):
+class ExplanationRole(WcaPipelineDisabledMixin, AACSAPIView):
     """
     Returns a text that explains a role.
     """
 
+    wca_pipeline_type = ModelPipelineRoleExplanation
     permission_classes = PERMISSIONS_MAP.get(settings.DEPLOYMENT_MODE)
     required_scopes = ["read", "write"]
     schema1_event = schema1.ExplainRoleEvent
@@ -950,11 +956,12 @@ class ExplanationRole(AACSAPIView):
         )
 
 
-class GenerationPlaybook(AACSAPIView):
+class GenerationPlaybook(WcaPipelineDisabledMixin, AACSAPIView):
     """
     Returns a playbook based on a text input.
     """
 
+    wca_pipeline_type = ModelPipelinePlaybookGeneration
     permission_classes = PERMISSIONS_MAP.get(settings.DEPLOYMENT_MODE)
     required_scopes = ["read", "write"]
     schema1_event = schema1.GenerationPlaybookEvent
@@ -1019,11 +1026,12 @@ class GenerationPlaybook(AACSAPIView):
         )
 
 
-class GenerationRole(AACSAPIView):
+class GenerationRole(WcaPipelineDisabledMixin, AACSAPIView):
     """
     Returns a role based on a text input.
     """
 
+    wca_pipeline_type = ModelPipelineRoleGeneration
     from oauth2_provider.contrib.rest_framework import IsAuthenticatedOrTokenHasScope
     from rest_framework import permissions
 

@@ -45,6 +45,7 @@ from ansible_ai_connect.ai.api.permissions import (
 from ansible_ai_connect.ai.api.serializers import WcaKeyRequestSerializer
 from ansible_ai_connect.ai.api.utils.segment import send_segment_event
 from ansible_ai_connect.ai.api.views import ServiceUnavailable
+from ansible_ai_connect.ai.api.wca.pipeline_disabled import WcaPipelineDisabledMixin
 from ansible_ai_connect.organizations.models import Organization
 from ansible_ai_connect.users.signals import (
     user_delete_wca_api_key,
@@ -63,7 +64,7 @@ PERMISSION_CLASSES = [
 ]
 
 
-class WCAApiKeyView(RetrieveAPIView, CreateAPIView, DestroyAPIView):
+class WCAApiKeyView(WcaPipelineDisabledMixin, RetrieveAPIView, CreateAPIView, DestroyAPIView):
     required_scopes = ["read", "write", "delete"]
     throttle_cache_key_suffix = "_wca_api_key"
     throttle_cache_multiplier = 2.0
@@ -267,7 +268,7 @@ class WCAApiKeyView(RetrieveAPIView, CreateAPIView, DestroyAPIView):
         return Response(status=HTTP_204_NO_CONTENT)
 
 
-class WCAApiKeyValidatorView(RetrieveAPIView):
+class WCAApiKeyValidatorView(WcaPipelineDisabledMixin, RetrieveAPIView):
     required_scopes = ["read"]
     throttle_cache_key_suffix = "_wca_api_key_validator"
     permission_classes = PERMISSION_CLASSES

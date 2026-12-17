@@ -109,3 +109,22 @@ The code is identical irrespective of which provider is configured.
 ### Configuration
 
 Refer to the [examples](../../../../docs/config).
+
+### Disabling the WCA pipeline
+
+IBM watsonx Code Assistant (WCA) is being deprecated. The `wca` and `wca-onprem` providers can be
+switched off with the `WCA_PIPELINE_ENABLED` environment variable. It is enabled when unset, so
+nothing changes unless it is set to `false`.
+
+When `WCA_PIPELINE_ENABLED=false`:
+
+* the `wca` and `wca-onprem` providers are never used; a pipeline configured with one of them
+  falls back to the NOP implementation;
+* WCA settings (`ANSIBLE_AI_MODEL_MESH_CONFIG` entries for these providers, `WCA_SECRET_*`) can be
+  left in place, or removed: they are accepted but ignored, and none of them is required, so the
+  service starts in every case;
+* the `wca/` endpoints (`apikey`, `modelid` and their `test` variants), and the AI endpoints whose
+  pipeline is configured with a WCA provider, answer `410 Gone` with the error code
+  `error__wca_pipeline_disabled`;
+* the `wca-dummy` provider, the other providers and the chatbot pipelines are not affected;
+* the WCA secret manager is not used, including by the health check.

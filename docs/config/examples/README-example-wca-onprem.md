@@ -1,5 +1,9 @@
 # Example `ANSIBLE_AI_MODEL_MESH_CONFIG` configuration for `wca-onprem`
 
+> WCA is being deprecated. Setting `WCA_PIPELINE_ENABLED=false` disables the `wca-onprem`
+> provider: this configuration is then ignored and the WCA endpoints answer `410 Gone`. See
+> [Disabling the WCA pipeline](../../../ansible_ai_connect/ai/api/model_pipelines/README.md#disabling-the-wca-pipeline).
+
 ```json
 {
     "ModelPipelineCompletions": {

@@ -39,6 +39,7 @@ from ansible_ai_connect.main.settings.types import (
     t_one_click_reports_postman_type,
     t_wca_secret_backend_type,
 )
+from ansible_ai_connect.main.settings.wca_pipeline import parse_wca_pipeline_enabled
 
 logger = logging.getLogger(__name__)
 
@@ -510,6 +511,11 @@ CACHES = {
         "LOCATION": "cache",
     }
 }
+
+# Switch for the WCA pipeline (providers "wca" and "wca-onprem"). Unset means enabled. When set to
+# false the WCA pipeline is not used, WCA settings are ignored and not required, and WCA endpoints
+# answer 410 Gone.
+WCA_PIPELINE_ENABLED = parse_wca_pipeline_enabled(os.getenv("WCA_PIPELINE_ENABLED"))
 
 WCA_SECRET_BACKEND_TYPE: t_wca_secret_backend_type = cast(t_wca_secret_backend_type, "aws_sm")
 

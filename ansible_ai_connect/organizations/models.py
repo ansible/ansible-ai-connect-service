@@ -20,6 +20,7 @@ from django.db import models
 from django.utils.functional import cached_property
 
 from ansible_ai_connect.ai.api.aws.wca_secret_manager import Suffixes
+from ansible_ai_connect.ai.api.model_pipelines.wca.pipeline_switch import wca_disabled
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +66,10 @@ class Organization(models.Model):
 
     @cached_property
     def has_api_key(self) -> bool:
+        if wca_disabled():
+            # No WCA API key is used while the WCA pipeline is disabled, and the secret manager
+            # must not be reached (nor its credentials required).
+            return False
         secret_manager = apps.get_app_config("ai").get_wca_secret_manager()
         org_has_api_key = secret_manager.secret_exists(self.id, Suffixes.API_KEY)
         return org_has_api_key

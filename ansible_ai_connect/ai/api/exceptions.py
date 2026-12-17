@@ -170,6 +170,15 @@ class ServiceUnavailable(BaseWisdomAPIException):
     default_detail = "An error occurred attempting to complete the request."
 
 
+class WcaPipelineDisabledException(BaseWisdomAPIException):
+    status_code = 410
+    default_code = "error__wca_pipeline_disabled"
+    default_detail = (
+        "The IBM watsonx Code Assistant (WCA) pipeline has been disabled and is no longer "
+        "available."
+    )
+
+
 class FeatureNotAvailable(BaseWisdomAPIException):
     status_code = 404
     default_code = "feature_not_available"

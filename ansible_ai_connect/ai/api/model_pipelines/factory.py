@@ -24,6 +24,10 @@ from ansible_ai_connect.ai.api.model_pipelines.config_providers import Configura
 from ansible_ai_connect.ai.api.model_pipelines.nop.pipelines import NopMetaData
 from ansible_ai_connect.ai.api.model_pipelines.registry import REGISTRY, REGISTRY_ENTRY
 from ansible_ai_connect.ai.api.model_pipelines.types import PIPELINE_TYPE
+from ansible_ai_connect.ai.api.model_pipelines.wca.pipeline_switch import (
+    is_wca_provider,
+    wca_disabled,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +39,11 @@ class ModelPipelineFactory:
     def __init__(self):
         self.cache = deepcopy(REGISTRY_ENTRY)
         self.pipelines_config: Configuration = load_config()
+
+    def get_configured_provider(self, pipeline_type: Type[PIPELINE_TYPE]) -> str | None:
+        """The provider configured for a pipeline, whatever it is (even a disabled one)."""
+        pipeline_config = self.pipelines_config.get(pipeline_type.__name__)
+        return pipeline_config.provider if pipeline_config else None
 
     def get_pipeline(self, pipeline_type: Type[PIPELINE_TYPE]) -> PIPELINE_TYPE:
         # We currently cache the pipeline implementation as we don't support
@@ -48,8 +57,18 @@ class ModelPipelineFactory:
             # Get the configuration for the requested pipeline
             pipeline_config: PipelineConfiguration = self.pipelines_config[pipeline_type.__name__]
 
+            provider = pipeline_config.provider
+            if wca_disabled() and is_wca_provider(provider):
+                # The WCA pipeline is switched off (WCA_PIPELINE_ENABLED=false): never build it
+                # nor touch its settings, whatever is configured.
+                logger.warning(
+                    f"The WCA pipeline is disabled (WCA_PIPELINE_ENABLED=false): "
+                    f"ignoring provider '{provider}' for '{pipeline_type.__name__}'."
+                )
+                provider = "nop"
+
             # Get the pipeline class for the configured provider
-            pipelines = REGISTRY[pipeline_config.provider]
+            pipelines = REGISTRY[provider]
             pipeline = pipelines[pipeline_type]
 
             # Ensure NOP instances are created with NOP configuration
