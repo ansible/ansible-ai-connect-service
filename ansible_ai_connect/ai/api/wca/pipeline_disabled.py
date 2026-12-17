@@ -30,16 +30,17 @@ from ansible_ai_connect.ai.api.model_pipelines.wca.pipeline_switch import (
 
 
 class WcaPipelineDisabledMixin(APIView):
-    """Answer ``410 Gone`` to authenticated callers while the WCA pipeline is disabled.
-
-    ``wca_pipeline_type`` names the model pipeline the view relies on. When it is ``None`` (the
-    WCA management endpoints) the view is gone whenever the WCA pipeline is disabled. Otherwise the
-    view is gone only if that pipeline is configured with a WCA provider, so endpoints served by
-    any other provider, including ``wca-dummy``, keep working.
-
-    Unauthenticated requests are left to the normal authentication handling, so they still get
-    their usual 401/403.
-    """
+    # Not a docstring: drf-spectacular would copy it into the OpenAPI descriptions.
+    # Answer `410 Gone` to authenticated callers while the WCA pipeline is disabled.
+    #
+    # `wca_pipeline_type` names the model pipeline the view relies on. When it is `None` (the
+    # WCA management endpoints) the view is gone whenever the WCA pipeline is disabled.
+    # Otherwise the
+    # view is gone only if that pipeline is configured with a WCA provider, so endpoints served by
+    # any other provider, including `wca-dummy`, keep working.
+    #
+    # Unauthenticated requests are left to the normal authentication handling, so they still get
+    # their usual 401/403.
 
     wca_pipeline_type = None
 
